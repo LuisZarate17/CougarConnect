@@ -3,6 +3,7 @@ using CougarConnect.Components.Account;
 using CougarConnect.Data;
 using CougarConnect.Services;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -102,46 +103,25 @@ else
     app.UseHsts();
 }
 
-// Show the friendly /not-found page for unmatched URLs, but only for 404: other empty error
-// responses (400, 405, ...) are left as they are. This is the same re-execute that
-// UseStatusCodePagesWithReExecute does, minus its "every 4xx/5xx" behaviour, and the
-// response keeps its 404 status so clients and crawlers still see a real "not found".
-app.UseStatusCodePages(async context =>
+// Show the friendly /not-found page for unmatched URLs. The built-in re-execute keeps the 404
+// status, so clients and crawlers still see a real "not found". It would also rewrite every
+// other empty 4xx/5xx, so the middleware below switches the status pages off again unless the
+// final response is a 404 to a GET/HEAD (re-running a POST against /not-found would turn the
+// 404 into an antiforgery 400, and a 405 should stay a 405).
+app.UseStatusCodePagesWithReExecute("/not-found");
+app.Use(async (context, next) =>
 {
-    var http = context.HttpContext;
-    // Only for page loads: re-executing a POST/DELETE against /not-found would let that request
-    // change the status (antiforgery 400, 405) instead of staying a 404.
-    if (http.Response.StatusCode != StatusCodes.Status404NotFound ||
-        !(HttpMethods.IsGet(http.Request.Method) || HttpMethods.IsHead(http.Request.Method)))
+    await next();
+    if (context.Response.StatusCode != StatusCodes.Status404NotFound ||
+        !(HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)))
     {
-        return;
-    }
-
-    var originalPath = http.Request.Path;
-    http.SetEndpoint(null); // forget the matched endpoint so the pipeline re-routes
-    http.Request.Path = "/not-found";
-    try
-    {
-        await context.Next(http);
-    }
-    finally
-    {
-        http.Request.Path = originalPath;
+        context.Features.Get<IStatusCodePagesFeature>()!.Enabled = false;
     }
 });
 
 app.UseHttpsRedirection();
 
 app.UseStaticFiles();
-
-// Routing is added explicitly, after the status-code middleware above. By default it is
-// inserted at the very start of the pipeline, so the re-executed /not-found request would
-// keep the "no match" result and the page would render empty. Calling it explicitly also turns
-// off the automatic authentication/authorization middleware, so those are added by hand too
-// (without UseAuthorization every [Authorize] page throws a 500).
-app.UseRouting();
-app.UseAuthentication();
-app.UseAuthorization();
 app.UseAntiforgery();
 
 app.MapRazorComponents<App>()
