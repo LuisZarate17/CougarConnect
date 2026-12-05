@@ -130,6 +130,31 @@ public class NotFoundPageTests : IClassFixture<CustomWebApplicationFactory>
     }
 
     [Fact]
+    public async Task PostToUnknownUrl_Stays404()
+    {
+        var client = _factory.CreateClient();
+
+        // Re-executing a POST against /not-found would be rejected by antiforgery (400).
+        var response = await client.PostAsync("/nope", new FormUrlEncodedContent(new Dictionary<string, string>()));
+
+        Assert.Equal(System.Net.HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ProtectedPage_StillRedirectsAnonymousUsers()
+    {
+        var client = _factory.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false,
+        });
+
+        var response = await client.GetAsync("/Account/Manage");
+
+        Assert.True((int)response.StatusCode is >= 300 and < 400,
+            $"Expected a redirect to login for an anonymous user, got {(int)response.StatusCode}.");
+    }
+
+    [Fact]
     public async Task Non404ErrorStatus_IsNotRewrittenToTheNotFoundPage()
     {
         var client = _factory.CreateClient();

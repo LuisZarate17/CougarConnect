@@ -72,8 +72,8 @@ try
 catch (Exception ex)
 {
     app.Logger.LogCritical(ex,
-        "Startup: database migrations failed, so the app is starting without a usable database. " +
-        "Check ConnectionStrings:DefaultConnection and whether the Supabase project is paused.");
+        "Startup: database migrations failed; the app is starting anyway, so pages that need the database will fail. " +
+        "See the exception below (unreachable host, paused Supabase project, or a bad migration).");
 }
 
 if (migrated)
@@ -109,7 +109,10 @@ else
 app.UseStatusCodePages(async context =>
 {
     var http = context.HttpContext;
-    if (http.Response.StatusCode != StatusCodes.Status404NotFound)
+    // Only for page loads: re-executing a POST/DELETE against /not-found would let that request
+    // change the status (antiforgery 400, 405) instead of staying a 404.
+    if (http.Response.StatusCode != StatusCodes.Status404NotFound ||
+        !(HttpMethods.IsGet(http.Request.Method) || HttpMethods.IsHead(http.Request.Method)))
     {
         return;
     }
@@ -133,8 +136,12 @@ app.UseStaticFiles();
 
 // Routing is added explicitly, after the status-code middleware above. By default it is
 // inserted at the very start of the pipeline, so the re-executed /not-found request would
-// keep the "no match" result and the page would render empty.
+// keep the "no match" result and the page would render empty. Calling it explicitly also turns
+// off the automatic authentication/authorization middleware, so those are added by hand too
+// (without UseAuthorization every [Authorize] page throws a 500).
 app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseAntiforgery();
 
 app.MapRazorComponents<App>()

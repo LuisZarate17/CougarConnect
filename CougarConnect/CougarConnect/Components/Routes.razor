@@ -9,8 +9,10 @@
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
     <NotFound>
-        @* Unmatched URLs are served by /not-found (see UseStatusCodePages in Program.cs);
-           this is only a minimal fallback for the router. *@
-        <p>Page not found.</p>
+        @* Client-side navigation to an unknown URL. Full page loads are served by /not-found
+           (see UseStatusCodePages in Program.cs); this shows the same page inside the layout. *@
+        <LayoutView Layout="typeof(Layout.MainLayout)">
+            <CougarConnect.Components.Pages.NotFound />
+        </LayoutView>
     </NotFound>
 </Router>
