@@ -51,18 +51,44 @@ var app = builder.Build();
 // (e.g. the Supabase Postgres instance behind a new deployment) gets the Identity schema
 // without a manual step. Guarded by IsRelational() so it's a no-op under the in-memory
 // provider the integration tests swap in, which doesn't support migrations.
-using (var scope = app.Services.CreateScope())
+//
+// If the database is unreachable (e.g. the free Supabase project is paused), log it and keep
+// starting instead of crashing: a crash-looping container shows on Render as an endless
+// "waking up" page and hides the real cause. Pages that need the database then fail with the
+// normal error page, and the log names the problem. Migrations and seeding are separate
+// try blocks so the log says which step failed; seeding is skipped if migrations failed.
+var migrated = false;
+try
 {
+    using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     if (db.Database.IsRelational())
     {
         db.Database.Migrate();
     }
+
+    migrated = true;
+}
+catch (Exception ex)
+{
+    app.Logger.LogCritical(ex,
+        "Startup: database migrations failed, so the app is starting without a usable database. " +
+        "Check ConnectionStrings:DefaultConnection and whether the Supabase project is paused.");
 }
 
-// Seed the demo account so the live demo is usable without registering (no-op unless
-// DemoData:Seed is set — so it never runs during tests or ordinary local dev).
-await DemoDataSeeder.SeedAsync(app.Services, app.Configuration, app.Logger);
+if (migrated)
+{
+    try
+    {
+        // Seed the demo account so the live demo is usable without registering (no-op unless
+        // DemoData:Seed is set — so it never runs during tests or ordinary local dev).
+        await DemoDataSeeder.SeedAsync(app.Services, app.Configuration, app.Logger);
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogCritical(ex, "Startup: demo data seeding failed; the app is starting without the demo account.");
+    }
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -76,9 +102,39 @@ else
     app.UseHsts();
 }
 
+// Show the friendly /not-found page for unmatched URLs, but only for 404: other empty error
+// responses (400, 405, ...) are left as they are. This is the same re-execute that
+// UseStatusCodePagesWithReExecute does, minus its "every 4xx/5xx" behaviour, and the
+// response keeps its 404 status so clients and crawlers still see a real "not found".
+app.UseStatusCodePages(async context =>
+{
+    var http = context.HttpContext;
+    if (http.Response.StatusCode != StatusCodes.Status404NotFound)
+    {
+        return;
+    }
+
+    var originalPath = http.Request.Path;
+    http.SetEndpoint(null); // forget the matched endpoint so the pipeline re-routes
+    http.Request.Path = "/not-found";
+    try
+    {
+        await context.Next(http);
+    }
+    finally
+    {
+        http.Request.Path = originalPath;
+    }
+});
+
 app.UseHttpsRedirection();
 
 app.UseStaticFiles();
+
+// Routing is added explicitly, after the status-code middleware above. By default it is
+// inserted at the very start of the pipeline, so the re-executed /not-found request would
+// keep the "no match" result and the page would render empty.
+app.UseRouting();
 app.UseAntiforgery();
 
 app.MapRazorComponents<App>()
