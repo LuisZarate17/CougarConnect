@@ -3,6 +3,9 @@
    - Brand constants are theme-invariant (crimson never changes).
    - Semantic tokens (--cc-bg, --cc-surface, ...) have light values
      under :root and dark values under [data-bs-theme="dark"].
+   - Crimson as a *shape or ring* (button fill, focus ring, active
+     state) uses the --cc-primary-fill / --cc-focus-ring tokens, which
+     are re-derived per theme so they keep >= 3:1 against surfaces.
    - Scoped .razor.css files consume ONLY --cc-* tokens; all theme
      knowledge lives in this file.
    ============================================================ */
@@ -15,7 +18,34 @@
     --cc-primary-rgb: 166, 15, 45;
 
     --cc-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --cc-radius: 0.5rem;
+
+    /* Spacing scale */
+    --cc-space-1: .25rem;
+    --cc-space-2: .5rem;
+    --cc-space-3: .75rem;
+    --cc-space-4: 1rem;
+    --cc-space-5: 1.5rem;
+    --cc-space-6: 2rem;
+    --cc-space-7: 3rem;
+
+    /* Type scale */
+    --cc-text-xs: .8125rem;
+    --cc-text-sm: .875rem;
+    --cc-text-md: 1rem;
+    --cc-text-lg: 1.125rem;
+    --cc-text-xl: 1.5rem;
+    --cc-text-2xl: 2rem;
+    --cc-text-3xl: 2.75rem;
+
+    /* Radii */
+    --cc-radius-sm: .375rem;
+    --cc-radius: .5rem;
+    --cc-radius-pill: 999px;
+
+    /* Bootstrap radii follow our scale */
+    --bs-border-radius: var(--cc-radius);
+    --bs-border-radius-sm: var(--cc-radius-sm);
+    --bs-border-radius-lg: var(--cc-radius);
 }
 
 :root,
@@ -26,6 +56,7 @@
     --cc-surface: #FFFFFF;
     --cc-surface-muted: #F1F3F5;
     --cc-border: #E4E2DD;
+    --cc-border-strong: #7C858F;
     --cc-text: #1F2329;
     --cc-text-muted: #5E6670;
     --cc-link: #A60F2D;
@@ -37,17 +68,52 @@
     --cc-valid: #1a8a43;
     --cc-invalid: #d21c1c;
 
+    --cc-field-bg: var(--cc-surface);
+
+    /* Text/icons on brand-coloured fills (navbar, primary buttons) */
+    --cc-on-primary: #FFFFFF;
+    --cc-on-primary-muted: rgba(255, 255, 255, .85);
+
+    /* Crimson as a filled shape */
+    --cc-primary-fill: #A60F2D;
+    --cc-primary-fill-hover: #8F0D27;
+    --cc-primary-fill-active: #7C0B21;
+    --cc-primary-fill-border: transparent;
+
+    /* Solid focus ring (not alpha) */
+    --cc-focus-ring: #A60F2D;
+
+    /* Status colours (danger is deliberately not crimson) */
+    --cc-danger: #B64A0A;
+    --cc-danger-rgb: 182, 74, 10;
+    --cc-danger-fill: #B64A0A;
+    --cc-danger-fill-hover: #9A3E08;
+    --cc-danger-fill-border: transparent;
+    --cc-success: #14703A;
+    --cc-success-rgb: 20, 112, 58;
+    --cc-success-subtle: #DDF3E4;
+    --cc-neutral: #4B5560;
+    --cc-neutral-subtle: #E9ECEF;
+
     /* Bridge Bootstrap 5.3 variables onto our tokens */
     --bs-primary: var(--cc-primary);
     --bs-primary-rgb: var(--cc-primary-rgb);
+    --bs-primary-text-emphasis: var(--cc-link);
     --bs-body-bg: var(--cc-bg);
     --bs-body-color: var(--cc-text);
     --bs-border-color: var(--cc-border);
     --bs-secondary-color: var(--cc-text-muted);
+    --bs-secondary-bg: var(--cc-surface-muted);
     --bs-tertiary-bg: var(--cc-surface-muted);
     --bs-link-color-rgb: var(--cc-link-rgb);
     --bs-link-hover-color-rgb: var(--cc-link-rgb);
-    --bs-focus-ring-color: rgba(var(--cc-primary-rgb), .25);
+    --bs-focus-ring-color: var(--cc-focus-ring);
+    --bs-danger: var(--cc-danger);
+    --bs-danger-rgb: var(--cc-danger-rgb);
+    --bs-danger-text-emphasis: var(--cc-danger);
+    --bs-success: var(--cc-success);
+    --bs-success-rgb: var(--cc-success-rgb);
+    --bs-success-text-emphasis: var(--cc-success);
 }
 
 [data-bs-theme="dark"] {
@@ -57,10 +123,11 @@
     --cc-surface: #24282D;
     --cc-surface-muted: #2C3136;
     --cc-border: #3A3F45;
+    --cc-border-strong: #7C858F;
     --cc-text: #E9ECEF;
     --cc-text-muted: #A5ADB5;
-    --cc-link: #E4677C;
-    --cc-link-rgb: 228, 103, 124;
+    --cc-link: #EC7A8E;
+    --cc-link-rgb: 236, 122, 142;
     --cc-primary-subtle: #46141F;
     --cc-navbar-bg: #821023;
     --cc-shadow-sm: 0 1px 3px rgba(0, 0, 0, .45);
@@ -68,16 +135,48 @@
     --cc-valid: #4cc27a;
     --cc-invalid: #f07373;
 
+    --cc-field-bg: var(--cc-surface);
+
+    --cc-on-primary: #FFFFFF;
+    --cc-on-primary-muted: rgba(255, 255, 255, .85);
+
+    /* Lighter crimson plus a visible border: the brand red alone is ~2:1 on dark surfaces */
+    --cc-primary-fill: #B5213F;
+    --cc-primary-fill-hover: #A31C38;
+    --cc-primary-fill-active: #92172F;
+    --cc-primary-fill-border: #EC7A8E;
+
+    --cc-focus-ring: #F4A6B4;
+
+    --cc-danger: #FF9966;
+    --cc-danger-rgb: 255, 153, 102;
+    --cc-danger-fill: #B93A0B;
+    --cc-danger-fill-hover: #9C3109;
+    --cc-danger-fill-border: #FF9966;
+    --cc-success: #5DCB88;
+    --cc-success-rgb: 93, 203, 136;
+    --cc-success-subtle: #183B26;
+    --cc-neutral: #B8BFC6;
+    --cc-neutral-subtle: #353A40;
+
     --bs-primary: var(--cc-primary);
     --bs-primary-rgb: var(--cc-primary-rgb);
+    --bs-primary-text-emphasis: var(--cc-link);
     --bs-body-bg: var(--cc-bg);
     --bs-body-color: var(--cc-text);
     --bs-border-color: var(--cc-border);
     --bs-secondary-color: var(--cc-text-muted);
+    --bs-secondary-bg: var(--cc-surface-muted);
     --bs-tertiary-bg: var(--cc-surface-muted);
     --bs-link-color-rgb: var(--cc-link-rgb);
     --bs-link-hover-color-rgb: var(--cc-link-rgb);
-    --bs-focus-ring-color: rgba(var(--cc-primary-rgb), .35);
+    --bs-focus-ring-color: var(--cc-focus-ring);
+    --bs-danger: var(--cc-danger);
+    --bs-danger-rgb: var(--cc-danger-rgb);
+    --bs-danger-text-emphasis: var(--cc-danger);
+    --bs-success: var(--cc-success);
+    --bs-success-rgb: var(--cc-success-rgb);
+    --bs-success-text-emphasis: var(--cc-success);
 }
 
 html, body {
@@ -99,61 +198,176 @@ html, body {
     --bs-list-group-border-color: var(--cc-border);
 }
 
+/* Fields sit on the surface with a >= 3:1 edge (not the page background) */
+.form-control,
+.form-select {
+    background-color: var(--cc-field-bg);
+    border-color: var(--cc-border-strong);
+}
+
+.form-check-input {
+    background-color: var(--cc-field-bg);
+    border-color: var(--cc-border-strong);
+}
+
+/* Touch targets: at least 44px tall (checkboxes are reached through their label) */
+.btn,
+.nav-link,
+.form-control,
+.form-select {
+    min-height: 2.75rem;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .375rem;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+}
+
+.btn-close {
+    box-sizing: border-box;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+}
+
+/* Bootstrap colour utilities that must follow the tokens */
+.text-primary {
+    color: var(--cc-link) !important;
+}
+
+.bg-danger {
+    background-color: var(--cc-danger-fill) !important;
+    color: var(--cc-on-primary);
+}
+
 /* ------------------------------------------------------------
    Buttons: crimson primary; outline-primary secondary CTA;
-   stock outline-secondary for neutral/cancel actions.
+   tokenised neutral outline for cancel/neutral actions.
    ------------------------------------------------------------ */
 
+.btn {
+    /* Focus is drawn by the single :focus-visible outline below */
+    --bs-btn-focus-box-shadow: none;
+}
+
 .btn-primary {
-    --bs-btn-color: #fff;
-    --bs-btn-bg: var(--cc-primary);
-    --bs-btn-border-color: var(--cc-primary);
-    --bs-btn-hover-color: #fff;
-    --bs-btn-hover-bg: var(--cc-primary-hover);
-    --bs-btn-hover-border-color: var(--cc-primary-hover);
-    --bs-btn-active-color: #fff;
-    --bs-btn-active-bg: var(--cc-primary-active);
-    --bs-btn-active-border-color: var(--cc-primary-active);
-    --bs-btn-disabled-color: #fff;
-    --bs-btn-disabled-bg: var(--cc-primary);
-    --bs-btn-disabled-border-color: var(--cc-primary);
-    --bs-btn-focus-shadow-rgb: var(--cc-primary-rgb);
+    --bs-btn-color: var(--cc-on-primary);
+    --bs-btn-bg: var(--cc-primary-fill);
+    --bs-btn-border-color: var(--cc-primary-fill-border);
+    --bs-btn-hover-color: var(--cc-on-primary);
+    --bs-btn-hover-bg: var(--cc-primary-fill-hover);
+    --bs-btn-hover-border-color: var(--cc-primary-fill-border);
+    --bs-btn-active-color: var(--cc-on-primary);
+    --bs-btn-active-bg: var(--cc-primary-fill-active);
+    --bs-btn-active-border-color: var(--cc-primary-fill-border);
+    --bs-btn-disabled-color: var(--cc-on-primary);
+    --bs-btn-disabled-bg: var(--cc-primary-fill);
+    --bs-btn-disabled-border-color: var(--cc-primary-fill-border);
 }
 
 .btn-outline-primary {
     --bs-btn-color: var(--cc-link);
     --bs-btn-border-color: var(--cc-link);
-    --bs-btn-hover-color: #fff;
-    --bs-btn-hover-bg: var(--cc-primary);
-    --bs-btn-hover-border-color: var(--cc-primary);
-    --bs-btn-active-color: #fff;
-    --bs-btn-active-bg: var(--cc-primary-active);
-    --bs-btn-active-border-color: var(--cc-primary-active);
+    --bs-btn-hover-color: var(--cc-on-primary);
+    --bs-btn-hover-bg: var(--cc-primary-fill);
+    --bs-btn-hover-border-color: var(--cc-primary-fill-border);
+    --bs-btn-active-color: var(--cc-on-primary);
+    --bs-btn-active-bg: var(--cc-primary-fill-active);
+    --bs-btn-active-border-color: var(--cc-primary-fill-border);
     --bs-btn-disabled-color: var(--cc-link);
     --bs-btn-disabled-border-color: var(--cc-link);
-    --bs-btn-focus-shadow-rgb: var(--cc-primary-rgb);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--cc-neutral);
+    --bs-btn-border-color: var(--cc-border-strong);
+    --bs-btn-hover-color: var(--cc-text);
+    --bs-btn-hover-bg: var(--cc-surface-muted);
+    --bs-btn-hover-border-color: var(--cc-border-strong);
+    --bs-btn-active-color: var(--cc-text);
+    --bs-btn-active-bg: var(--cc-surface-muted);
+    --bs-btn-active-border-color: var(--cc-border-strong);
+    --bs-btn-disabled-color: var(--cc-neutral);
+    --bs-btn-disabled-border-color: var(--cc-border-strong);
+}
+
+.btn-danger {
+    --bs-btn-color: var(--cc-on-primary);
+    --bs-btn-bg: var(--cc-danger-fill);
+    --bs-btn-border-color: var(--cc-danger-fill-border);
+    --bs-btn-hover-color: var(--cc-on-primary);
+    --bs-btn-hover-bg: var(--cc-danger-fill-hover);
+    --bs-btn-hover-border-color: var(--cc-danger-fill-border);
+    --bs-btn-active-color: var(--cc-on-primary);
+    --bs-btn-active-bg: var(--cc-danger-fill-hover);
+    --bs-btn-active-border-color: var(--cc-danger-fill-border);
+    --bs-btn-disabled-color: var(--cc-on-primary);
+    --bs-btn-disabled-bg: var(--cc-danger-fill);
+    --bs-btn-disabled-border-color: var(--cc-danger-fill-border);
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--cc-danger);
+    --bs-btn-border-color: var(--cc-danger);
+    --bs-btn-hover-color: var(--cc-on-primary);
+    --bs-btn-hover-bg: var(--cc-danger-fill);
+    --bs-btn-hover-border-color: var(--cc-danger-fill-border);
+    --bs-btn-active-color: var(--cc-on-primary);
+    --bs-btn-active-bg: var(--cc-danger-fill-hover);
+    --bs-btn-active-border-color: var(--cc-danger-fill-border);
+    --bs-btn-disabled-color: var(--cc-danger);
+    --bs-btn-disabled-border-color: var(--cc-danger);
+}
+
+/* ------------------------------------------------------------
+   Focus: one solid outline for every focusable element. Bootstrap's
+   own :focus rules set outline:0 + a box-shadow, so they are
+   overridden here at equal specificity (app.css loads later).
+   ------------------------------------------------------------ */
+
+:focus-visible {
+    outline: 2px solid var(--cc-focus-ring);
+    outline-offset: 2px;
 }
 
 .btn:focus-visible,
-.btn:active:focus,
+.btn-check:focus-visible + .btn,
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus,
+.btn-close:focus,
+.nav-link:focus-visible,
+.page-link:focus {
+    outline: 2px solid var(--cc-focus-ring);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
 .form-control:focus,
 .form-select:focus,
 .form-check-input:focus {
-    box-shadow: 0 0 0 .25rem rgba(var(--cc-primary-rgb), .25);
-}
-
-.form-control:focus,
-.form-select:focus {
-    border-color: var(--cc-primary);
+    background-color: var(--cc-field-bg);
+    border-color: var(--cc-focus-ring);
 }
 
 .form-check-input:checked {
-    background-color: var(--cc-primary);
-    border-color: var(--cc-primary);
+    background-color: var(--cc-primary-fill);
+    border-color: var(--cc-primary-fill-border);
 }
 
 .nav-pills {
-    --bs-nav-pills-link-active-bg: var(--cc-primary);
+    --bs-nav-pills-link-active-bg: var(--cc-primary-fill);
+    --bs-nav-pills-link-active-color: var(--cc-on-primary);
+}
+
+.nav-pills .nav-link.active {
+    box-shadow: inset 0 0 0 1px var(--cc-primary-fill-border);
 }
 
 h1:focus {
@@ -161,24 +375,148 @@ h1:focus {
 }
 
 /* ------------------------------------------------------------
-   Typography patterns (global: static-SSR pages need them too)
+   Typography (global: static-SSR pages and unclassed Identity
+   headings need it too). No heading may exceed the page title.
    ------------------------------------------------------------ */
 
-.cc-page-title {
-    font-size: 1.5rem;
+h1, .h1 {
+    font-size: var(--cc-text-xl);
     font-weight: 600;
-    margin-bottom: .25rem;
+}
+
+h2, .h2 {
+    font-size: var(--cc-text-lg);
+    font-weight: 600;
+}
+
+h3, .h3,
+h4, .h4 {
+    font-size: var(--cc-text-md);
+    font-weight: 600;
+}
+
+.cc-page-title {
+    font-size: var(--cc-text-xl);
+    font-weight: 600;
+    margin-bottom: var(--cc-space-1);
 }
 
 .cc-page-subtitle {
     color: var(--cc-text-muted);
-    margin-bottom: 1.5rem;
+    margin-bottom: var(--cc-space-5);
 }
 
 .cc-section-title {
-    font-size: 1.15rem;
+    font-size: var(--cc-text-lg);
     font-weight: 600;
-    margin-bottom: 1rem;
+    margin-bottom: var(--cc-space-4);
+}
+
+.cc-meta {
+    color: var(--cc-text-muted);
+    font-size: var(--cc-text-sm);
+}
+
+/* ------------------------------------------------------------
+   Shared component primitives
+   ------------------------------------------------------------ */
+
+.cc-card {
+    background-color: var(--cc-surface);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius);
+    box-shadow: var(--cc-shadow-sm);
+    padding: var(--cc-space-4);
+}
+
+/* Only for cards whose whole surface is a link */
+.cc-card--interactive {
+    transition: box-shadow .15s ease, transform .15s ease;
+}
+
+.cc-card--interactive:hover {
+    box-shadow: var(--cc-shadow-md);
+    transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc-card--interactive {
+        transition: none;
+    }
+
+    .cc-card--interactive:hover {
+        transform: none;
+    }
+}
+
+/* Initials avatar. Set --cc-avatar-hue (0-360) inline to tint per person. */
+.cc-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    font-size: var(--cc-text-md);
+    font-weight: 600;
+    line-height: 1;
+    user-select: none;
+    background-color: hsl(var(--cc-avatar-hue, 350) 55% 90%);
+    color: hsl(var(--cc-avatar-hue, 350) 60% 25%);
+}
+
+[data-bs-theme="dark"] .cc-avatar {
+    background-color: hsl(var(--cc-avatar-hue, 350) 35% 26%);
+    color: hsl(var(--cc-avatar-hue, 350) 70% 85%);
+}
+
+.cc-avatar--sm {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: var(--cc-text-sm);
+}
+
+.cc-avatar--md {
+    width: 3rem;
+    height: 3rem;
+    font-size: var(--cc-text-md);
+}
+
+.cc-avatar--lg {
+    width: 3.5rem;
+    height: 3.5rem;
+    font-size: var(--cc-text-lg);
+}
+
+/* Status pill: neutral (default), success, brand */
+.cc-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cc-space-1);
+    padding: .25rem .6rem;
+    border-radius: var(--cc-radius-pill);
+    font-size: var(--cc-text-sm);
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+    background-color: var(--cc-neutral-subtle);
+    color: var(--cc-neutral);
+}
+
+.cc-badge--neutral {
+    background-color: var(--cc-neutral-subtle);
+    color: var(--cc-neutral);
+}
+
+.cc-badge--success {
+    background-color: var(--cc-success-subtle);
+    color: var(--cc-success);
+}
+
+.cc-badge--brand {
+    background-color: var(--cc-primary-subtle);
+    color: var(--cc-link);
 }
 
 /* ------------------------------------------------------------
@@ -187,21 +525,21 @@ h1:focus {
 
 .cc-empty-state {
     text-align: center;
-    padding: 3rem 1rem;
+    padding: var(--cc-space-7) var(--cc-space-4);
     color: var(--cc-text-muted);
 }
 
 .cc-empty-state .bi {
-    font-size: 2.5rem;
+    font-size: var(--cc-text-2xl);
     display: block;
-    margin-bottom: .75rem;
+    margin-bottom: var(--cc-space-3);
 }
 
 .cc-empty-state h2 {
-    font-size: 1.1rem;
+    font-size: var(--cc-text-md);
     font-weight: 600;
     color: var(--cc-text);
-    margin-bottom: .35rem;
+    margin-bottom: var(--cc-space-1);
 }
 
 /* ------------------------------------------------------------
@@ -210,12 +548,12 @@ h1:focus {
 
 .cc-auth-card {
     max-width: 430px;
-    margin: 2rem auto;
+    margin: var(--cc-space-6) auto;
     background-color: var(--cc-surface);
     border: 1px solid var(--cc-border);
     border-radius: var(--cc-radius);
     box-shadow: var(--cc-shadow-sm);
-    padding: 2rem;
+    padding: var(--cc-space-6);
 }
 
 .cc-auth-card--wide {
@@ -223,10 +561,10 @@ h1:focus {
 }
 
 .cc-auth-brand {
-    font-size: 1.25rem;
+    font-size: var(--cc-text-lg);
     font-weight: 700;
     color: var(--cc-link);
-    margin-bottom: 1.25rem;
+    margin-bottom: var(--cc-space-4);
 }
 
 .cc-auth-brand .cc-brand-accent-dark {
@@ -235,15 +573,15 @@ h1:focus {
 }
 
 .cc-auth-footer {
-    margin-top: 1.5rem;
-    padding-top: 1.25rem;
+    margin-top: var(--cc-space-5);
+    padding-top: var(--cc-space-4);
     border-top: 1px solid var(--cc-border);
     color: var(--cc-text-muted);
-    font-size: .925rem;
+    font-size: var(--cc-text-sm);
 }
 
 .cc-auth-footer p {
-    margin-bottom: .35rem;
+    margin-bottom: var(--cc-space-1);
 }
 
 /* ------------------------------------------------------------
@@ -256,6 +594,13 @@ h1:focus {
 
 .invalid {
     outline: 1px solid var(--cc-invalid);
+}
+
+/* Keep the focus ring visible on fields that also carry a validation outline */
+.valid.modified:not([type=checkbox]):focus,
+.invalid:focus {
+    outline: 2px solid var(--cc-focus-ring);
+    outline-offset: 2px;
 }
 
 .validation-message {
