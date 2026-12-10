@@ -1,45 +1,60 @@
-<header class="cc-navbar navbar">
-    <div class="container-fluid">
+<header class="cc-navbar navbar"
+        onkeydown="if (event.key === 'Escape' && this.classList.contains('cc-nav-open')) { this.classList.remove('cc-nav-open'); var t = document.getElementById('navToggle'); t.setAttribute('aria-expanded', 'false'); t.focus(); }">
+    <div class="container-xxl px-3 px-md-4">
         <a class="navbar-brand cc-brand" href="">
             <i class="bi bi-mortarboard-fill" aria-hidden="true"></i>
             Cougar<span class="cc-brand-accent">Connect</span>
         </a>
 
-        <input type="checkbox" id="navToggle" class="cc-nav-toggle" aria-label="Toggle navigation menu" />
+        @* NavMenu lives in the static-SSR layout, so the toggle is a real button flipped by a tiny
+           inline handler (no circuit needed). Enhanced navigation re-syncs the header's class and
+           aria-expanded from the server markup, which closes the menu after a page change. *@
+        <button type="button" id="navToggle" class="cc-nav-toggle" aria-expanded="false" aria-controls="mainNav"
+                aria-label="Toggle navigation menu"
+                onclick="var h = this.closest('header'); var open = h.classList.toggle('cc-nav-open'); this.setAttribute('aria-expanded', open);">
+            <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
 
-        <nav class="cc-nav-links" onclick="document.getElementById('navToggle').click()">
+        <nav id="mainNav" class="cc-nav-links" aria-label="Main"
+             onclick="if (event.target.closest('a')) { this.closest('header').classList.remove('cc-nav-open'); document.getElementById('navToggle').setAttribute('aria-expanded', 'false'); }">
             <AuthorizeView>
                 <Authorized>
-                    <NavLink class="cc-nav-link" href="ConnectionSearch">
-                        <i class="bi bi-search" aria-hidden="true"></i> Connection Search
-                    </NavLink>
-                    <NavLink class="cc-nav-link" href="Connections">
-                        <i class="bi bi-people-fill" aria-hidden="true"></i> Connections
-                    </NavLink>
-                    <NavLink class="cc-nav-link" href="RecentActivity">
-                        <i class="bi bi-bell-fill" aria-hidden="true"></i> Recent Activity
-                    </NavLink>
-                    <NavLink class="cc-nav-link" href="Account/Manage">
-                        <i class="bi bi-person-gear" aria-hidden="true"></i> Manage Account
-                    </NavLink>
-                    <form action="Account/Logout" method="post" class="cc-nav-logout-form">
-                        <AntiforgeryToken />
-                        <input type="hidden" name="ReturnUrl" value="Account/Login" />
-                        <button type="submit" class="cc-nav-link cc-nav-link-button">
-                            <i class="bi bi-box-arrow-left" aria-hidden="true"></i> Logout
-                        </button>
-                    </form>
+                    <div class="cc-nav-group">
+                        <NavLink class="cc-nav-link" href="ConnectionSearch">
+                            <i class="bi bi-search" aria-hidden="true"></i> Search alumni
+                        </NavLink>
+                        <NavLink class="cc-nav-link" href="Connections">
+                            <i class="bi bi-people-fill" aria-hidden="true"></i> Connections
+                        </NavLink>
+                        <NavLink class="cc-nav-link" href="RecentActivity">
+                            <i class="bi bi-bell-fill" aria-hidden="true"></i> Activity
+                        </NavLink>
+                    </div>
+                    <div class="cc-nav-group cc-nav-group--secondary">
+                        <NavLink class="cc-nav-link" href="Account/Manage">
+                            <i class="bi bi-person-gear" aria-hidden="true"></i> Settings
+                        </NavLink>
+                        <form action="Account/Logout" method="post" class="cc-nav-logout-form">
+                            <AntiforgeryToken />
+                            <input type="hidden" name="ReturnUrl" value="Account/Login" />
+                            <button type="submit" class="cc-nav-link cc-nav-link-button">
+                                <i class="bi bi-box-arrow-left" aria-hidden="true"></i> Log out
+                            </button>
+                        </form>
+                    </div>
                 </Authorized>
                 <NotAuthorized>
-                    <NavLink class="cc-nav-link" href="" Match="NavLinkMatch.All">
-                        <i class="bi bi-house-door-fill" aria-hidden="true"></i> Home
-                    </NavLink>
-                    <NavLink class="cc-nav-link" href="Account/Register">
-                        <i class="bi bi-person-plus" aria-hidden="true"></i> Register
-                    </NavLink>
-                    <NavLink class="cc-nav-link" href="Account/Login">
-                        <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Login
-                    </NavLink>
+                    <div class="cc-nav-group">
+                        <NavLink class="cc-nav-link" href="" Match="NavLinkMatch.All">
+                            <i class="bi bi-house-door-fill" aria-hidden="true"></i> Home
+                        </NavLink>
+                        <NavLink class="cc-nav-link" href="Account/Register">
+                            <i class="bi bi-person-plus" aria-hidden="true"></i> Join
+                        </NavLink>
+                        <NavLink class="cc-nav-link" href="Account/Login">
+                            <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Log in
+                        </NavLink>
+                    </div>
                 </NotAuthorized>
             </AuthorizeView>
         </nav>
